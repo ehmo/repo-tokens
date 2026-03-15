@@ -55,11 +55,7 @@ func runAction() {
 
 	if readmePath != "" {
 		if _, err := os.Stat(readmePath); err == nil {
-			url := repoURL
-			if url == "" {
-				url = badge.DefaultLinkURL
-			}
-			if ok, err := readme.UpdateMarkers(readmePath, marker, text, url); err != nil {
+			if ok, err := readme.UpdateMarkers(readmePath, marker, text, badge.LinkURL(repoURL)); err != nil {
 				fmt.Fprintf(os.Stderr, "warning: readme: %v\n", err)
 			} else if ok {
 				fmt.Println("README updated")

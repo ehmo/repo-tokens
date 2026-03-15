@@ -129,12 +129,8 @@ func main() {
 	}
 
 	if updReadme != "" {
-		url := repoURL
-		if url == "" {
-			url = badge.DefaultLinkURL
-		}
 		text := badge.Text(s.TotalTokens, s.ContextWindow)
-		if ok, err := readme.UpdateMarkers(updReadme, marker, text, url); err != nil {
+		if ok, err := readme.UpdateMarkers(updReadme, marker, text, badge.LinkURL(repoURL)); err != nil {
 			fmt.Fprintf(os.Stderr, "warning: readme: %v\n", err)
 		} else if ok {
 			fmt.Printf("\nREADME updated: %s\n", updReadme)

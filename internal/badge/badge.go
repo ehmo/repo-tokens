@@ -57,6 +57,14 @@ func color(pct int) string {
 	}
 }
 
+// LinkURL returns repoURL if non-empty, otherwise DefaultLinkURL.
+func LinkURL(repoURL string) string {
+	if repoURL == "" {
+		return DefaultLinkURL
+	}
+	return repoURL
+}
+
 // SVG generates a shields.io-style badge.
 func SVG(tokens, contextWindow int, repoURL string) string {
 	formatted := FormatTokens(tokens)
@@ -64,11 +72,7 @@ func SVG(tokens, contextWindow int, repoURL string) string {
 	display := fmt.Sprintf("%s · %d%%", formatted, pct)
 	color := color(pct)
 	desc := fmt.Sprintf("%s tokens, %d%% of context window", formatted, pct)
-	url := repoURL
-	if url == "" {
-		url = DefaultLinkURL
-	}
-	return renderSVG("tokens", display, desc, color, url)
+	return renderSVG("tokens", display, desc, color, LinkURL(repoURL))
 }
 
 // Write generates and writes a badge SVG to a file.
