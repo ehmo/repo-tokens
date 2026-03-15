@@ -40,7 +40,7 @@ func ByMarkers(root string) []Project {
 		}
 
 		name := d.Name()
-		if GlobalSkipDirs[name] || strings.HasPrefix(name, ".") {
+		if skipDir(name) {
 			return filepath.SkipDir
 		}
 		for dp := range detected {
@@ -72,7 +72,7 @@ func ByExtensions(root string) []Project {
 		}
 		if d.IsDir() {
 			name := d.Name()
-			if GlobalSkipDirs[name] || strings.HasPrefix(name, ".") {
+			if skipDir(name) {
 				return filepath.SkipDir
 			}
 			return nil
@@ -135,6 +135,11 @@ func Auto(root string) []Project {
 		}}
 	}
 	return projects
+}
+
+// skipDir reports whether a directory name should be skipped during walks.
+func skipDir(name string) bool {
+	return GlobalSkipDirs[name] || strings.HasPrefix(name, ".")
 }
 
 func matchPreset(dir string) *Preset {
