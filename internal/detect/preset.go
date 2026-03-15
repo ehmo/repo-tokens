@@ -36,11 +36,10 @@ var Presets = []Preset{
 
 	// Mobile
 	{Name: "swift", Markers: []string{"Package.swift", "*.xcodeproj", "*.xcworkspace"}, Extensions: []string{".swift"}, SkipDirs: []string{"Pods", ".build", "DerivedData", "Derived", "build", ".swiftpm", "checkouts", "SourcePackages"}},
-	{Name: "kotlin", Extensions: []string{".kt", ".kts"}, SkipDirs: []string{"build", ".gradle", ".idea"}},
 	{Name: "dart", Markers: []string{"pubspec.yaml"}, Extensions: []string{".dart"}, SkipDirs: []string{".dart_tool", "build"}},
 
 	// JVM
-	{Name: "java", Markers: []string{"build.gradle", "build.gradle.kts", "pom.xml"}, Extensions: []string{".java"}, SkipDirs: []string{"build", "target", ".gradle", ".idea"}},
+	{Name: "java", Markers: []string{"build.gradle", "build.gradle.kts", "pom.xml"}, Extensions: []string{".java", ".kt", ".kts"}, SkipDirs: []string{"build", "target", ".gradle", ".idea"}},
 	{Name: "scala", Markers: []string{"build.sbt"}, Extensions: []string{".scala", ".sc"}, SkipDirs: []string{"target", ".bsp"}},
 	{Name: "clojure", Markers: []string{"project.clj", "deps.edn"}, Extensions: []string{".clj", ".cljs", ".cljc", ".edn"}, SkipDirs: []string{"target", ".cpcache"}},
 
@@ -72,6 +71,7 @@ var Presets = []Preset{
 
 // ExtensionOnlyPresets are identified purely by file extension (no markers).
 var ExtensionOnlyPresets = []Preset{
+	{Name: "kotlin", Extensions: []string{".kt", ".kts"}, SkipDirs: []string{"build", ".gradle", ".idea"}},
 	{Name: "shell", Extensions: []string{".sh", ".bash", ".zsh", ".fish"}},
 	{Name: "sql", Extensions: []string{".sql"}},
 	{Name: "graphql", Extensions: []string{".graphql", ".gql"}},
