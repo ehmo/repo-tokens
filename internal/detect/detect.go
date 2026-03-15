@@ -57,7 +57,7 @@ func ByMarkers(root string) []Project {
 // ByExtensions scans all files and groups by language based on extension.
 // Used as fallback when no project markers are found.
 func ByExtensions(root string) []Project {
-	extToLang := BuildExtToLang()
+	extToLang := buildExtToLang()
 	counts := make(map[string]int)
 
 	filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {

@@ -42,8 +42,8 @@ func Text(tokens, contextWindow int) string {
 		FormatTokens(tokens), Percentage(tokens, contextWindow))
 }
 
-// Color returns a hex color based on context window fill percentage.
-func Color(pct int) string {
+// color returns a hex color based on context window fill percentage.
+func color(pct int) string {
 	switch {
 	case pct < 30:
 		return "#4c1"
@@ -61,7 +61,7 @@ func SVG(tokens, contextWindow int, repoURL string) string {
 	formatted := FormatTokens(tokens)
 	pct := Percentage(tokens, contextWindow)
 	display := fmt.Sprintf("%s · %d%%", formatted, pct)
-	color := Color(pct)
+	color := color(pct)
 	desc := fmt.Sprintf("%s tokens, %d%% of context window", formatted, pct)
 	url := repoURL
 	if url == "" {

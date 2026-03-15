@@ -190,8 +190,8 @@ func GenericPreset() Preset {
 	return Preset{Name: "generic", Extensions: exts, SkipDirs: dirs}
 }
 
-// BuildExtToLang builds a reverse lookup from file extension to language name.
-func BuildExtToLang() map[string]string {
+// buildExtToLang builds a reverse lookup from file extension to language name.
+func buildExtToLang() map[string]string {
 	m := make(map[string]string)
 	for _, p := range allPresets() {
 		for _, ext := range p.Extensions {
