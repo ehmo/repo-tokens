@@ -155,4 +155,13 @@ func TestCount_ConcurrentCorrectness(t *testing.T) {
 	if sum != result.Tokens {
 		t.Errorf("TopFiles token sum %d != total %d", sum, result.Tokens)
 	}
+
+	// Verify TopFiles is sorted in descending order by token count.
+	for i := 0; i < len(result.TopFiles)-1; i++ {
+		if result.TopFiles[i].Tokens < result.TopFiles[i+1].Tokens {
+			t.Errorf("TopFiles not sorted: [%d].Tokens=%d < [%d].Tokens=%d",
+				i, result.TopFiles[i].Tokens, i+1, result.TopFiles[i+1].Tokens)
+			break
+		}
+	}
 }
