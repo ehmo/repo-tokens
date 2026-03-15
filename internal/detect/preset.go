@@ -153,17 +153,6 @@ func ExtensionSet(exts []string) map[string]bool {
 	return m
 }
 
-// IsMarkerPreset returns true if the named preset uses project markers
-// (as opposed to extension-only presets like shell, yaml, markdown).
-func IsMarkerPreset(name string) bool {
-	for _, p := range Presets {
-		if p.Name == name {
-			return true
-		}
-	}
-	return false
-}
-
 // FindPreset returns the preset with the given name, or nil.
 func FindPreset(name string) *Preset {
 	for i := range Presets {
@@ -181,15 +170,13 @@ func FindPreset(name string) *Preset {
 
 // GenericPreset returns a preset that includes all known source extensions.
 func GenericPreset() Preset {
-	seen := make(map[string]bool)
 	var exts, dirs []string
-	for _, list := range [][]Preset{Presets, ExtensionOnlyPresets} {
-		for _, p := range list {
-			for _, ext := range p.Extensions {
-				if !seen[ext] {
-					seen[ext] = true
-					exts = append(exts, ext)
-				}
+	seen := make(map[string]bool)
+	for _, p := range allPresets() {
+		for _, ext := range p.Extensions {
+			if !seen[ext] {
+				seen[ext] = true
+				exts = append(exts, ext)
 			}
 		}
 	}
@@ -208,14 +195,20 @@ func GenericPreset() Preset {
 // BuildExtToLang builds a reverse lookup from file extension to language name.
 func BuildExtToLang() map[string]string {
 	m := make(map[string]string)
-	for _, list := range [][]Preset{Presets, ExtensionOnlyPresets} {
-		for _, p := range list {
-			for _, ext := range p.Extensions {
-				if _, ok := m[ext]; !ok {
-					m[ext] = p.Name
-				}
+	for _, p := range allPresets() {
+		for _, ext := range p.Extensions {
+			if _, ok := m[ext]; !ok {
+				m[ext] = p.Name
 			}
 		}
 	}
 	return m
+}
+
+// allPresets returns Presets followed by ExtensionOnlyPresets.
+func allPresets() []Preset {
+	all := make([]Preset, 0, len(Presets)+len(ExtensionOnlyPresets))
+	all = append(all, Presets...)
+	all = append(all, ExtensionOnlyPresets...)
+	return all
 }

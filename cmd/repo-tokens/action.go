@@ -53,7 +53,7 @@ func runAction() {
 		if _, err := os.Stat(readmePath); err == nil {
 			url := gitHubRepoURL()
 			if url == "" {
-				url = "https://github.com/ehmo/repo-tokens"
+				url = badge.DefaultLinkURL
 			}
 			if ok, err := readme.UpdateMarkers(readmePath, marker, text, url); err != nil {
 				fmt.Fprintf(os.Stderr, "warning: readme: %v\n", err)

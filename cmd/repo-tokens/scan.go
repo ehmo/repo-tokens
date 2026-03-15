@@ -46,26 +46,19 @@ func scan(p ScanParams) ScanResult {
 		}
 	}
 
-	// Detection chain: config → markers → extensions → generic fallback
+	// Detection chain: config → markers+extensions → generic fallback
 	var projects []detect.Project
 	if cfg != nil && len(cfg.Projects) > 0 {
 		projects = config.ToProjects(cfg)
 	} else {
 		projects = detect.ByMarkers(p.Target)
-		if len(projects) == 0 {
-			projects = detect.ByExtensions(p.Target)
-		} else {
-			// Supplement with extension-based detection for any
-			// marker-based language not already covered.
-			// This catches cases like C++ repos with Python build systems.
-			covered := make(map[string]bool)
-			for _, proj := range projects {
-				covered[proj.Preset.Name] = true
-			}
-			for _, ext := range detect.ByExtensions(p.Target) {
-				if covered[ext.Preset.Name] {
-					continue
-				}
+		// Supplement with extension-detected languages not already covered.
+		covered := make(map[string]bool, len(projects))
+		for _, proj := range projects {
+			covered[proj.Preset.Name] = true
+		}
+		for _, ext := range detect.ByExtensions(p.Target) {
+			if !covered[ext.Preset.Name] {
 				projects = append(projects, ext)
 			}
 		}

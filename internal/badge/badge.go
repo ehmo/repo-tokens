@@ -8,7 +8,8 @@ import (
 	"strings"
 )
 
-const defaultLinkURL = "https://github.com/ehmo/repo-tokens"
+// DefaultLinkURL is the fallback URL used in badges when no repo URL is provided.
+const DefaultLinkURL = "https://github.com/ehmo/repo-tokens"
 
 // Percentage returns the context window fill percentage.
 func Percentage(tokens, contextWindow int) int {
@@ -61,7 +62,7 @@ func SVG(tokens, contextWindow int, repoURL string) string {
 	desc := fmt.Sprintf("%s tokens, %d%% of context window", formatted, pct)
 	url := repoURL
 	if url == "" {
-		url = defaultLinkURL
+		url = DefaultLinkURL
 	}
 	return renderSVG("tokens", display, desc, color, url)
 }

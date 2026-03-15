@@ -119,7 +119,7 @@ func main() {
 	if updReadme != "" {
 		url := repoURL
 		if url == "" {
-			url = "https://github.com/ehmo/repo-tokens"
+			url = badge.DefaultLinkURL
 		}
 		text := badge.Text(s.TotalTokens, s.ContextWindow)
 		if ok, err := readme.UpdateMarkers(updReadme, marker, text, url); err != nil {
