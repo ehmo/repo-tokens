@@ -137,16 +137,23 @@ func isBinary(data []byte) bool {
 	return bytes.IndexByte(check, 0) != -1
 }
 
+var generatedSuffixes = []string{
+	".min.js", ".min.css", ".min.mjs",
+	"-min.js", "-min.css",
+	".bundle.js", ".chunk.js",
+}
+
 func isGenerated(name string) bool {
 	lower := strings.ToLower(name)
-	return strings.HasSuffix(lower, ".min.js") ||
-		strings.HasSuffix(lower, ".min.css") ||
-		strings.HasSuffix(lower, ".min.mjs") ||
-		strings.HasSuffix(lower, "-min.js") ||
-		strings.HasSuffix(lower, "-min.css") ||
-		strings.HasSuffix(lower, ".bundle.js") ||
-		strings.HasSuffix(lower, ".chunk.js") ||
-		lower == "output.css"
+	if lower == "output.css" {
+		return true
+	}
+	for _, s := range generatedSuffixes {
+		if strings.HasSuffix(lower, s) {
+			return true
+		}
+	}
+	return false
 }
 
 var lockFiles = map[string]bool{
