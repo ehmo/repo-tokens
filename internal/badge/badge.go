@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"unicode/utf8"
 )
 
 // DefaultLinkURL is the fallback URL used in badges when no repo URL is provided.
@@ -80,8 +81,8 @@ func Write(path string, tokens, contextWindow int, repoURL string) error {
 
 func renderSVG(label, value, desc, color, url string) string {
 	const cw = 7.0
-	lw := int(float64(len(label))*cw) + 10
-	vw := int(float64(len(value))*cw) + 10
+	lw := int(float64(utf8.RuneCountInString(label))*cw) + 10
+	vw := int(float64(utf8.RuneCountInString(value))*cw) + 10
 	tw := lw + vw
 	lx, vx := lw/2, lw+vw/2
 
