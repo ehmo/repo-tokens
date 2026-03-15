@@ -21,7 +21,7 @@ func Percentage(tokens, contextWindow int) int {
 // FormatTokens returns a human-friendly token count string.
 func FormatTokens(n int) string {
 	switch {
-	case n >= 999_950:
+	case n >= 999_500:
 		return fmt.Sprintf("%.1fM", float64(n)/1_000_000)
 	case n >= 100_000:
 		return fmt.Sprintf("%dk", int(math.Round(float64(n)/1000)))
