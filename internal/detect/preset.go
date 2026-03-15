@@ -145,10 +145,12 @@ func MergeSkipDirs(extra []string) map[string]bool {
 }
 
 // ExtensionSet converts a slice of extensions into a lookup set.
+// Extensions are normalized to lowercase so lookups with lowercased
+// keys (e.g. from collectFiles) always match.
 func ExtensionSet(exts []string) map[string]bool {
 	m := make(map[string]bool, len(exts))
 	for _, e := range exts {
-		m[e] = true
+		m[strings.ToLower(e)] = true
 	}
 	return m
 }
