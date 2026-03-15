@@ -68,12 +68,7 @@ func runAction() {
 	}
 
 	if out := os.Getenv("GITHUB_OUTPUT"); out != "" {
-		jd, _ := json.Marshal(jsonOutputData{
-			TotalFiles:    s.TotalFiles,
-			TotalTokens:   s.TotalTokens,
-			ContextWindow: s.ContextWindow,
-			Percentage:    pct,
-		})
+		jd, _ := json.Marshal(s.jsonData())
 		if f, err := os.OpenFile(out, os.O_APPEND|os.O_WRONLY, 0o644); err == nil {
 			fmt.Fprintf(f, "tokens=%d\n", s.TotalTokens)
 			fmt.Fprintf(f, "percentage=%d\n", pct)

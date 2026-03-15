@@ -117,7 +117,7 @@ type jsonProject struct {
 	Percent int    `json:"percentage"`
 }
 
-func printJSONResults(s ScanResult) {
+func (s ScanResult) jsonData() jsonOutputData {
 	out := jsonOutputData{
 		TotalFiles:    s.TotalFiles,
 		TotalTokens:   s.TotalTokens,
@@ -134,7 +134,11 @@ func printJSONResults(s ScanResult) {
 			Percent: badge.Percentage(r.Tokens, s.ContextWindow),
 		})
 	}
-	writeJSON(out)
+	return out
+}
+
+func printJSONResults(s ScanResult) {
+	writeJSON(s.jsonData())
 }
 
 func writeJSON(v any) {
