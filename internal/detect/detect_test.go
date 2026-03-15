@@ -117,6 +117,65 @@ func TestByExtensions_MultipleLanguages(t *testing.T) {
 	}
 }
 
+func TestAuto_SupplementsMarkersWithExtensions(t *testing.T) {
+	dir := t.TempDir()
+	// Create a Go project (detected by marker)
+	os.WriteFile(filepath.Join(dir, "go.mod"), []byte("module test\n"), 0o644)
+	os.WriteFile(filepath.Join(dir, "main.go"), []byte("package main\n"), 0o644)
+	// Also add shell scripts (detected by extension only)
+	os.WriteFile(filepath.Join(dir, "build.sh"), []byte("#!/bin/bash\n"), 0o644)
+
+	projects := Auto(dir)
+	names := map[string]bool{}
+	for _, p := range projects {
+		names[p.Preset.Name] = true
+	}
+	if !names["go"] {
+		t.Error("expected go project from markers")
+	}
+	if !names["shell"] {
+		t.Error("expected shell project supplemented by extensions")
+	}
+}
+
+func TestAuto_NoOverlappingExtensions(t *testing.T) {
+	dir := t.TempDir()
+	// Create a Java project with Kotlin files (build.gradle.kts marker -> java)
+	os.WriteFile(filepath.Join(dir, "build.gradle.kts"), []byte(""), 0o644)
+	os.WriteFile(filepath.Join(dir, "Main.java"), []byte("class Main{}\n"), 0o644)
+	os.WriteFile(filepath.Join(dir, "App.kt"), []byte("fun main(){}\n"), 0o644)
+
+	projects := Auto(dir)
+
+	// Collect all extensions across returned projects
+	allExts := map[string][]string{} // ext -> list of project names
+	for _, p := range projects {
+		for _, ext := range p.Preset.Extensions {
+			allExts[ext] = append(allExts[ext], p.Preset.Name)
+		}
+	}
+
+	for ext, langs := range allExts {
+		if len(langs) > 1 {
+			t.Errorf("extension %s claimed by multiple projects: %v", ext, langs)
+		}
+	}
+}
+
+func TestAuto_GenericFallback(t *testing.T) {
+	dir := t.TempDir()
+	// No source files at all, just a text file
+	os.WriteFile(filepath.Join(dir, "readme.txt"), []byte("hello\n"), 0o644)
+
+	projects := Auto(dir)
+	if len(projects) != 1 {
+		t.Fatalf("expected 1 generic project, got %d", len(projects))
+	}
+	if projects[0].Preset.Name != "generic" {
+		t.Errorf("expected generic preset, got %s", projects[0].Preset.Name)
+	}
+}
+
 func TestByExtensions_SkipsDotDirs(t *testing.T) {
 	dir := t.TempDir()
 	hidden := filepath.Join(dir, ".hidden")
