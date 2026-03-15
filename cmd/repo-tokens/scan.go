@@ -3,7 +3,6 @@ package main
 import (
 	"fmt"
 	"os"
-	"path/filepath"
 
 	"github.com/ehmo/repo-tokens/internal/config"
 	"github.com/ehmo/repo-tokens/internal/counter"
@@ -53,25 +52,7 @@ func scan(p ScanParams) ScanResult {
 	if cfg != nil && len(cfg.Projects) > 0 {
 		projects = config.ToProjects(cfg)
 	} else {
-		projects = detect.ByMarkers(p.Target)
-		// Supplement with extension-detected languages not already covered.
-		covered := make(map[string]bool, len(projects))
-		for _, proj := range projects {
-			covered[proj.Preset.Name] = true
-		}
-		for _, ext := range detect.ByExtensions(p.Target) {
-			if !covered[ext.Preset.Name] {
-				projects = append(projects, ext)
-			}
-		}
-	}
-	if len(projects) == 0 {
-		gp := detect.GenericPreset()
-		projects = []detect.Project{{
-			Name:   filepath.Base(p.Target),
-			Path:   ".",
-			Preset: &gp,
-		}}
+		projects = detect.Auto(p.Target)
 	}
 
 	results := make([]counter.Result, 0, len(projects))

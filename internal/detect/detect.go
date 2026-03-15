@@ -103,6 +103,34 @@ func ByExtensions(root string) []Project {
 	return projects
 }
 
+// Auto detects projects using markers first, supplemented by extension-based
+// detection for languages not already covered. Falls back to a generic preset
+// if nothing is detected.
+func Auto(root string) []Project {
+	projects := ByMarkers(root)
+
+	// Supplement with extension-detected languages not already covered.
+	covered := make(map[string]bool, len(projects))
+	for _, p := range projects {
+		covered[p.Preset.Name] = true
+	}
+	for _, ext := range ByExtensions(root) {
+		if !covered[ext.Preset.Name] {
+			projects = append(projects, ext)
+		}
+	}
+
+	if len(projects) == 0 {
+		gp := GenericPreset()
+		projects = []Project{{
+			Name:   filepath.Base(root),
+			Path:   ".",
+			Preset: &gp,
+		}}
+	}
+	return projects
+}
+
 func matchPreset(dir string) *Preset {
 	entries, err := os.ReadDir(dir)
 	if err != nil {
