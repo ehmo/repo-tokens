@@ -1,6 +1,9 @@
 package badge
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func TestPercentage(t *testing.T) {
 	tests := []struct {
@@ -51,6 +54,65 @@ func TestFormatTokens(t *testing.T) {
 			got := FormatTokens(tt.n)
 			if got != tt.want {
 				t.Errorf("FormatTokens(%d) = %q, want %q", tt.n, got, tt.want)
+			}
+		})
+	}
+}
+
+func TestSVG(t *testing.T) {
+	tests := []struct {
+		name          string
+		tokens        int
+		contextWindow int
+		repoURL       string
+		wantContains  []string
+	}{
+		{
+			name:          "basic badge",
+			tokens:        50_000,
+			contextWindow: 200_000,
+			repoURL:       "https://github.com/test/repo",
+			wantContains: []string{
+				`<svg xmlns="http://www.w3.org/2000/svg"`,
+				`</svg>`,
+				`>tokens</text>`,
+				`50.0k`,
+				`25%`,
+				`#4c1`,
+				`xlink:href="https://github.com/test/repo"`,
+			},
+		},
+		{
+			name:          "high percentage uses warning color",
+			tokens:        150_000,
+			contextWindow: 200_000,
+			repoURL:       "",
+			wantContains: []string{
+				`#e05d44`,
+				`xlink:href="` + DefaultLinkURL + `"`,
+				`150k`,
+				`75%`,
+			},
+		},
+		{
+			name:          "medium percentage uses yellow",
+			tokens:        60_000,
+			contextWindow: 200_000,
+			repoURL:       "https://example.com",
+			wantContains: []string{
+				`#97ca00`,
+				`60.0k`,
+				`30%`,
+			},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := SVG(tt.tokens, tt.contextWindow, tt.repoURL)
+			for _, want := range tt.wantContains {
+				if !strings.Contains(got, want) {
+					t.Errorf("SVG output missing %q\ngot: %s", want, got)
+				}
 			}
 		})
 	}
