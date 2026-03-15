@@ -1,11 +1,12 @@
 package detect
 
 import (
+	"cmp"
 	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
-	"sort"
+	"slices"
 	"strings"
 )
 
@@ -90,20 +91,16 @@ func ByExtensions(root string) []Project {
 		return nil
 	}
 
-	type lc struct {
-		lang  string
-		count int
+	langs := make([]string, 0, len(counts))
+	for lang := range counts {
+		langs = append(langs, lang)
 	}
-	sorted := make([]lc, 0, len(counts))
-	for lang, n := range counts {
-		sorted = append(sorted, lc{lang, n})
-	}
-	sort.Slice(sorted, func(i, j int) bool { return sorted[i].count > sorted[j].count })
+	slices.SortFunc(langs, func(a, b string) int { return cmp.Compare(counts[b], counts[a]) })
 
-	projects := make([]Project, 0, len(sorted))
-	for _, s := range sorted {
-		if p := FindPreset(s.lang); p != nil {
-			projects = append(projects, Project{Name: s.lang, Path: ".", Preset: p})
+	projects := make([]Project, 0, len(langs))
+	for _, lang := range langs {
+		if p := FindPreset(lang); p != nil {
+			projects = append(projects, Project{Name: lang, Path: ".", Preset: p})
 		}
 	}
 	return projects
