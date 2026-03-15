@@ -155,28 +155,30 @@ func ExtensionSet(exts []string) map[string]bool {
 	return m
 }
 
-// FindPreset returns the preset with the given name, or nil.
-func FindPreset(name string) *Preset {
+// allPresets is the concatenation of Presets and ExtensionOnlyPresets,
+// computed once at init time.
+var allPresets []Preset
+
+// presetByName maps preset name → *Preset for O(1) lookup.
+var presetByName map[string]*Preset
+
+func init() {
+	allPresets = make([]Preset, 0, len(Presets)+len(ExtensionOnlyPresets))
+	allPresets = append(allPresets, Presets...)
+	allPresets = append(allPresets, ExtensionOnlyPresets...)
+
+	presetByName = make(map[string]*Preset, len(Presets)+len(ExtensionOnlyPresets))
 	for i := range Presets {
-		if Presets[i].Name == name {
-			return &Presets[i]
-		}
+		presetByName[Presets[i].Name] = &Presets[i]
 	}
 	for i := range ExtensionOnlyPresets {
-		if ExtensionOnlyPresets[i].Name == name {
-			return &ExtensionOnlyPresets[i]
-		}
+		presetByName[ExtensionOnlyPresets[i].Name] = &ExtensionOnlyPresets[i]
 	}
-	return nil
 }
 
-
-// allPresets returns all presets (marker-based then extension-only).
-func allPresets() []Preset {
-	all := make([]Preset, 0, len(Presets)+len(ExtensionOnlyPresets))
-	all = append(all, Presets...)
-	all = append(all, ExtensionOnlyPresets...)
-	return all
+// FindPreset returns the preset with the given name, or nil.
+func FindPreset(name string) *Preset {
+	return presetByName[name]
 }
 
 // GenericPreset returns a preset that includes all known source extensions.
@@ -184,7 +186,7 @@ func GenericPreset() Preset {
 	var exts, dirs []string
 	seenExt := make(map[string]bool)
 	seenDir := make(map[string]bool)
-	for _, p := range allPresets() {
+	for _, p := range allPresets {
 		for _, ext := range p.Extensions {
 			if !seenExt[ext] {
 				seenExt[ext] = true
@@ -205,7 +207,7 @@ func GenericPreset() Preset {
 // Keys are lowercased to match the lookup in ByExtensions.
 func buildExtToLang() map[string]string {
 	m := make(map[string]string)
-	for _, p := range allPresets() {
+	for _, p := range allPresets {
 		for _, ext := range p.Extensions {
 			lower := strings.ToLower(ext)
 			if _, ok := m[lower]; !ok {
