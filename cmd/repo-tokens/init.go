@@ -119,6 +119,9 @@ func defaultBranch(dir string) string {
 		if _, err := os.Stat(filepath.Join(gitDir, "refs", "heads", branch)); err == nil {
 			return branch
 		}
+		if branchInPackedRefs(gitDir, branch) {
+			return branch
+		}
 	}
 	if head, err := os.ReadFile(filepath.Join(gitDir, "HEAD")); err == nil {
 		s := strings.TrimSpace(string(head))
@@ -127,6 +130,24 @@ func defaultBranch(dir string) string {
 		}
 	}
 	return "main"
+}
+
+// branchInPackedRefs checks whether a branch exists in .git/packed-refs.
+func branchInPackedRefs(gitDir, branch string) bool {
+	data, err := os.ReadFile(filepath.Join(gitDir, "packed-refs"))
+	if err != nil {
+		return false
+	}
+	ref := "refs/heads/" + branch
+	for _, line := range strings.Split(string(data), "\n") {
+		if strings.HasPrefix(line, "#") || len(line) == 0 {
+			continue
+		}
+		if fields := strings.Fields(line); len(fields) >= 2 && fields[1] == ref {
+			return true
+		}
+	}
+	return false
 }
 
 func writeFile(path, content string) error {
