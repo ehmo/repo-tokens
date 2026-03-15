@@ -1,8 +1,10 @@
 package badge
 
 import (
+	"fmt"
 	"strings"
 	"testing"
+	"unicode/utf8"
 )
 
 func TestPercentage(t *testing.T) {
@@ -54,6 +56,49 @@ func TestFormatTokens(t *testing.T) {
 			got := FormatTokens(tt.n)
 			if got != tt.want {
 				t.Errorf("FormatTokens(%d) = %q, want %q", tt.n, got, tt.want)
+			}
+		})
+	}
+}
+
+func TestRenderSVG_WidthUsesRuneCount(t *testing.T) {
+	// The middle dot (U+00B7) is 2 bytes in UTF-8 but 1 visual character.
+	// Width should be based on rune count, not byte count.
+	tests := []struct {
+		name      string
+		value     string
+		wantRunes int
+	}{
+		{"ascii only", "10k-25%", 7},
+		{"with middle dot", "10k · 25%", 9}, // · is U+00B7, 2 bytes
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := utf8.RuneCountInString(tt.value); got != tt.wantRunes {
+				t.Fatalf("precondition: expected %d runes, got %d", tt.wantRunes, got)
+			}
+
+			svg := renderSVG("tokens", tt.value, "desc", "#4c1", "https://example.com")
+
+			// Expected value section width: rune_count * 7 + 10
+			const cw = 7
+			labelWidth := len("tokens")*cw + 10
+			valueWidth := tt.wantRunes*cw + 10
+			totalWidth := labelWidth + valueWidth
+
+			widthAttr := fmt.Sprintf(`width="%d"`, totalWidth)
+			if !strings.Contains(svg, widthAttr) {
+				t.Errorf("expected SVG to contain %s (rune-based width)\nsvg: %s", widthAttr, svg)
+			}
+
+			// Also verify it would be wrong with byte count if multi-byte chars present
+			if len(tt.value) != tt.wantRunes {
+				byteWidth := labelWidth + len(tt.value)*cw + 10
+				wrongAttr := fmt.Sprintf(`width="%d"`, byteWidth)
+				if strings.Contains(svg, wrongAttr) {
+					t.Errorf("SVG width appears to use byte count (%d) instead of rune count (%d)",
+						len(tt.value), tt.wantRunes)
+				}
 			}
 		})
 	}
