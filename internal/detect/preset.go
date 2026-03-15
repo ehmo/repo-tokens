@@ -96,7 +96,7 @@ var GlobalSkipFiles = map[string]bool{
 }
 
 var testDirSuffixes = []string{"tests", "test", "specs", "spec", "uitests"}
-var testDirExact = []string{"test", "tests", "spec", "specs", "__tests__", "test_helpers", "testdata", "fixtures"}
+var testDirExact = []string{"test", "tests", "spec", "specs", "__tests__", "test_helpers", "testdata", "fixtures", "uitests"}
 var testFileSuffixes = []string{
 	"_test.go",
 	".test.ts", ".test.tsx", ".test.js", ".test.jsx", ".test.mjs",
