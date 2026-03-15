@@ -96,6 +96,48 @@ func TestLoad_WithProjects(t *testing.T) {
 	}
 }
 
+func TestToProjects_UnknownTypeEmptyInclude(t *testing.T) {
+	cfg := &Config{
+		Projects: []Project{
+			{Name: "custom", Path: "lib", Type: "nonexistent"},
+		},
+	}
+
+	projects := ToProjects(cfg)
+	if len(projects) != 1 {
+		t.Fatalf("expected 1 project, got %d", len(projects))
+	}
+	p := projects[0]
+	if p.Name != "custom" {
+		t.Errorf("expected name 'custom', got %s", p.Name)
+	}
+	if p.Path != "lib" {
+		t.Errorf("expected path 'lib', got %s", p.Path)
+	}
+	if p.Preset.Name != "nonexistent" {
+		t.Errorf("expected preset name 'nonexistent', got %s", p.Preset.Name)
+	}
+	if p.Preset.Extensions != nil {
+		t.Errorf("expected nil extensions for unknown type with empty include, got %v", p.Preset.Extensions)
+	}
+}
+
+func TestToProjects_UnknownTypeWithInclude(t *testing.T) {
+	cfg := &Config{
+		Projects: []Project{
+			{Name: "custom", Path: "lib", Type: "nonexistent", Include: []string{".xyz"}},
+		},
+	}
+
+	projects := ToProjects(cfg)
+	if len(projects) != 1 {
+		t.Fatalf("expected 1 project, got %d", len(projects))
+	}
+	if len(projects[0].Preset.Extensions) != 1 || projects[0].Preset.Extensions[0] != ".xyz" {
+		t.Errorf("expected extensions [.xyz], got %v", projects[0].Preset.Extensions)
+	}
+}
+
 func TestLoad_InvalidYAML(t *testing.T) {
 	dir := t.TempDir()
 	os.WriteFile(filepath.Join(dir, ".repo-tokens.yml"), []byte(":\ninvalid: [yaml\n"), 0o644)
