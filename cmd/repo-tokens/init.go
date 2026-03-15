@@ -108,7 +108,7 @@ func configYAML(projects []detect.Project) string {
 	var b strings.Builder
 	b.WriteString("# repo-tokens configuration\n# See https://github.com/ehmo/repo-tokens\n\ncontext-window: 200000\n\nprojects:\n")
 	for _, p := range projects {
-		fmt.Fprintf(&b, "  - name: %s\n    path: %s\n    type: %s\n", p.Name, p.Path, p.Preset.Name)
+		fmt.Fprintf(&b, "  - name: %q\n    path: %q\n    type: %q\n", p.Name, p.Path, p.Preset.Name)
 	}
 	return b.String()
 }
