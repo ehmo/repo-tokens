@@ -56,12 +56,28 @@ func ToProjects(cfg *Config) []detect.Project {
 				Extensions: cp.Include,
 				SkipDirs:   cp.Exclude,
 			}
-		} else if len(cp.Exclude) > 0 {
+		} else if len(cp.Include) > 0 || len(cp.Exclude) > 0 {
 			merged := *preset
-			skipDirs := make([]string, 0, len(preset.SkipDirs)+len(cp.Exclude))
-			skipDirs = append(skipDirs, preset.SkipDirs...)
-			skipDirs = append(skipDirs, cp.Exclude...)
-			merged.SkipDirs = skipDirs
+			if len(cp.Include) > 0 {
+				seen := make(map[string]bool, len(merged.Extensions))
+				for _, e := range merged.Extensions {
+					seen[e] = true
+				}
+				exts := make([]string, len(merged.Extensions))
+				copy(exts, merged.Extensions)
+				for _, e := range cp.Include {
+					if !seen[e] {
+						exts = append(exts, e)
+					}
+				}
+				merged.Extensions = exts
+			}
+			if len(cp.Exclude) > 0 {
+				skipDirs := make([]string, 0, len(preset.SkipDirs)+len(cp.Exclude))
+				skipDirs = append(skipDirs, preset.SkipDirs...)
+				skipDirs = append(skipDirs, cp.Exclude...)
+				merged.SkipDirs = skipDirs
+			}
 			preset = &merged
 		}
 		projects = append(projects, detect.Project{Name: cp.Name, Path: cp.Path, Preset: preset})
