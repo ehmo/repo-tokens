@@ -63,7 +63,7 @@ func scan(p ScanParams) ScanResult {
 				covered[proj.Preset.Name] = true
 			}
 			for _, ext := range detect.ByExtensions(p.Target) {
-				if covered[ext.Preset.Name] || !detect.IsMarkerPreset(ext.Preset.Name) {
+				if covered[ext.Preset.Name] {
 					continue
 				}
 				projects = append(projects, ext)
