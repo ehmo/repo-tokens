@@ -58,28 +58,39 @@ func ToProjects(cfg *Config) []detect.Project {
 		} else if len(cp.Include) > 0 || len(cp.Exclude) > 0 {
 			merged := *preset
 			if len(cp.Include) > 0 {
-				seen := make(map[string]bool, len(merged.Extensions))
-				for _, e := range merged.Extensions {
-					seen[e] = true
-				}
-				exts := make([]string, len(merged.Extensions))
-				copy(exts, merged.Extensions)
-				for _, e := range cp.Include {
-					if !seen[e] {
-						exts = append(exts, e)
-					}
-				}
-				merged.Extensions = exts
+				merged.Extensions = appendUnique(merged.Extensions, cp.Include)
 			}
 			if len(cp.Exclude) > 0 {
-				skipDirs := make([]string, 0, len(preset.SkipDirs)+len(cp.Exclude))
-				skipDirs = append(skipDirs, preset.SkipDirs...)
-				skipDirs = append(skipDirs, cp.Exclude...)
-				merged.SkipDirs = skipDirs
+				merged.SkipDirs = appendNew(merged.SkipDirs, cp.Exclude)
 			}
 			preset = &merged
 		}
 		projects = append(projects, detect.Project{Name: cp.Name, Path: cp.Path, Preset: preset})
 	}
 	return projects
+}
+
+// appendUnique returns a new slice containing base plus any items from extra
+// not already in base.
+func appendUnique(base, extra []string) []string {
+	seen := make(map[string]bool, len(base))
+	for _, s := range base {
+		seen[s] = true
+	}
+	out := make([]string, len(base), len(base)+len(extra))
+	copy(out, base)
+	for _, s := range extra {
+		if !seen[s] {
+			out = append(out, s)
+		}
+	}
+	return out
+}
+
+// appendNew returns a new slice with all items from both slices (no dedup).
+func appendNew(base, extra []string) []string {
+	out := make([]string, 0, len(base)+len(extra))
+	out = append(out, base...)
+	out = append(out, extra...)
+	return out
 }
