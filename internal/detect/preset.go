@@ -173,17 +173,19 @@ func GenericPreset() Preset {
 	var exts, dirs []string
 	seenExt := make(map[string]bool)
 	seenDir := make(map[string]bool)
-	for _, p := range allPresets() {
-		for _, ext := range p.Extensions {
-			if !seenExt[ext] {
-				seenExt[ext] = true
-				exts = append(exts, ext)
+	for _, list := range []*[]Preset{&Presets, &ExtensionOnlyPresets} {
+		for _, p := range *list {
+			for _, ext := range p.Extensions {
+				if !seenExt[ext] {
+					seenExt[ext] = true
+					exts = append(exts, ext)
+				}
 			}
-		}
-		for _, d := range p.SkipDirs {
-			if !seenDir[d] {
-				seenDir[d] = true
-				dirs = append(dirs, d)
+			for _, d := range p.SkipDirs {
+				if !seenDir[d] {
+					seenDir[d] = true
+					dirs = append(dirs, d)
+				}
 			}
 		}
 	}
@@ -193,20 +195,14 @@ func GenericPreset() Preset {
 // buildExtToLang builds a reverse lookup from file extension to language name.
 func buildExtToLang() map[string]string {
 	m := make(map[string]string)
-	for _, p := range allPresets() {
-		for _, ext := range p.Extensions {
-			if _, ok := m[ext]; !ok {
-				m[ext] = p.Name
+	for _, list := range []*[]Preset{&Presets, &ExtensionOnlyPresets} {
+		for _, p := range *list {
+			for _, ext := range p.Extensions {
+				if _, ok := m[ext]; !ok {
+					m[ext] = p.Name
+				}
 			}
 		}
 	}
 	return m
-}
-
-// allPresets returns Presets followed by ExtensionOnlyPresets.
-func allPresets() []Preset {
-	all := make([]Preset, 0, len(Presets)+len(ExtensionOnlyPresets))
-	all = append(all, Presets...)
-	all = append(all, ExtensionOnlyPresets...)
-	return all
 }
