@@ -79,7 +79,7 @@ func workflow(branch string) string {
 
 on:
   push:
-    branches: [%s]
+    branches: ["%s"]
 
 permissions:
   contents: write
