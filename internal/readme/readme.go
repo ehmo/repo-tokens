@@ -55,7 +55,9 @@ func InsertMarkers(path, marker string) (bool, error) {
 		return false, err
 	}
 
-	if strings.Contains(content, fmt.Sprintf("<!-- %s -->", marker)) {
+	esc := regexp.QuoteMeta(marker)
+	markerRe := regexp.MustCompile(fmt.Sprintf(`<!--\s*%s\s*-->`, esc))
+	if markerRe.MatchString(content) {
 		return false, nil
 	}
 
