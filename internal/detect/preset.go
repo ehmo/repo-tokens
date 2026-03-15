@@ -202,12 +202,14 @@ func GenericPreset() Preset {
 }
 
 // buildExtToLang builds a reverse lookup from file extension to language name.
+// Keys are lowercased to match the lookup in ByExtensions.
 func buildExtToLang() map[string]string {
 	m := make(map[string]string)
 	for _, p := range allPresets() {
 		for _, ext := range p.Extensions {
-			if _, ok := m[ext]; !ok {
-				m[ext] = p.Name
+			lower := strings.ToLower(ext)
+			if _, ok := m[lower]; !ok {
+				m[lower] = p.Name
 			}
 		}
 	}
