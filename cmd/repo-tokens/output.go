@@ -137,10 +137,6 @@ func (s ScanResult) jsonData() jsonOutputData {
 	return out
 }
 
-func printJSONResults(s ScanResult) {
-	writeJSON(s.jsonData())
-}
-
 func writeJSON(v any) {
 	enc := json.NewEncoder(os.Stdout)
 	enc.SetIndent("", "  ")

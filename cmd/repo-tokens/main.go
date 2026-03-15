@@ -112,7 +112,7 @@ func main() {
 	}
 
 	if jsonOut {
-		printJSONResults(s)
+		writeJSON(s.jsonData())
 	} else {
 		printTable(s, target)
 		if topN > 0 {
