@@ -41,7 +41,7 @@ var Presets = []Preset{
 
 	// JVM
 	{Name: "java", Markers: []string{"build.gradle", "build.gradle.kts", "pom.xml"}, Extensions: []string{".java"}, SkipDirs: []string{"build", "target", ".gradle", ".idea"}},
-	{Name: "scala", Markers: []string{"build.sbt"}, Extensions: []string{".scala", ".sc"}, SkipDirs: []string{"target", "project/target", ".bsp"}},
+	{Name: "scala", Markers: []string{"build.sbt"}, Extensions: []string{".scala", ".sc"}, SkipDirs: []string{"target", ".bsp"}},
 	{Name: "clojure", Markers: []string{"project.clj", "deps.edn"}, Extensions: []string{".clj", ".cljs", ".cljc", ".edn"}, SkipDirs: []string{"target", ".cpcache"}},
 
 	// Scripting
