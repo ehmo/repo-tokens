@@ -176,6 +176,43 @@ func TestAuto_GenericFallback(t *testing.T) {
 	}
 }
 
+func TestAuto_MonorepoWithExtensionFiles(t *testing.T) {
+	dir := t.TempDir()
+
+	// Marker-detected Go project in a subdirectory.
+	backend := filepath.Join(dir, "apps", "backend")
+	os.MkdirAll(backend, 0o755)
+	os.WriteFile(filepath.Join(backend, "go.mod"), []byte("module backend\n"), 0o644)
+	os.WriteFile(filepath.Join(backend, "main.go"), []byte("package main\n"), 0o644)
+
+	// Extension-only shell scripts at root level.
+	scripts := filepath.Join(dir, "scripts")
+	os.MkdirAll(scripts, 0o755)
+	os.WriteFile(filepath.Join(scripts, "deploy.sh"), []byte("#!/bin/bash\n"), 0o644)
+
+	projects := Auto(dir)
+
+	names := map[string]bool{}
+	paths := map[string]string{} // name -> path
+	for _, p := range projects {
+		names[p.Preset.Name] = true
+		paths[p.Preset.Name] = p.Path
+	}
+
+	if !names["go"] {
+		t.Error("expected go project from markers")
+	}
+	if !names["shell"] {
+		t.Error("expected shell project from extension detection")
+	}
+	if paths["go"] != filepath.Join("apps", "backend") {
+		t.Errorf("expected go project at apps/backend, got %s", paths["go"])
+	}
+	if paths["shell"] != "." {
+		t.Errorf("expected shell project at '.', got %s", paths["shell"])
+	}
+}
+
 func TestByExtensions_SkipsDotDirs(t *testing.T) {
 	dir := t.TempDir()
 	hidden := filepath.Join(dir, ".hidden")
