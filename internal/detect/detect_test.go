@@ -6,12 +6,12 @@ import (
 	"testing"
 )
 
-func TestByMarkers_GoProject(t *testing.T) {
+func Test_byMarkers_GoProject(t *testing.T) {
 	dir := t.TempDir()
 	os.WriteFile(filepath.Join(dir, "go.mod"), []byte("module test\n"), 0o644)
 	os.WriteFile(filepath.Join(dir, "main.go"), []byte("package main\n"), 0o644)
 
-	projects := ByMarkers(dir)
+	projects := byMarkers(dir)
 	if len(projects) != 1 {
 		t.Fatalf("expected 1 project, got %d", len(projects))
 	}
@@ -23,17 +23,17 @@ func TestByMarkers_GoProject(t *testing.T) {
 	}
 }
 
-func TestByMarkers_NoMarkers(t *testing.T) {
+func Test_byMarkers_NoMarkers(t *testing.T) {
 	dir := t.TempDir()
 	os.WriteFile(filepath.Join(dir, "foo.txt"), []byte("hello\n"), 0o644)
 
-	projects := ByMarkers(dir)
+	projects := byMarkers(dir)
 	if len(projects) != 0 {
 		t.Fatalf("expected 0 projects, got %d", len(projects))
 	}
 }
 
-func TestByMarkers_Monorepo(t *testing.T) {
+func Test_byMarkers_Monorepo(t *testing.T) {
 	dir := t.TempDir()
 	sub1 := filepath.Join(dir, "svc-a")
 	sub2 := filepath.Join(dir, "svc-b")
@@ -42,7 +42,7 @@ func TestByMarkers_Monorepo(t *testing.T) {
 	os.WriteFile(filepath.Join(sub1, "go.mod"), []byte("module a\n"), 0o644)
 	os.WriteFile(filepath.Join(sub2, "Cargo.toml"), []byte("[package]\n"), 0o644)
 
-	projects := ByMarkers(dir)
+	projects := byMarkers(dir)
 	if len(projects) != 2 {
 		t.Fatalf("expected 2 projects, got %d", len(projects))
 	}
@@ -77,7 +77,7 @@ func TestMatchPreset_GlobMarkers(t *testing.T) {
 			dir := t.TempDir()
 			os.WriteFile(filepath.Join(dir, tt.marker), []byte(""), 0o644)
 
-			projects := ByMarkers(dir)
+			projects := byMarkers(dir)
 			if len(projects) != 1 {
 				t.Fatalf("expected 1 project, got %d", len(projects))
 			}
@@ -88,12 +88,12 @@ func TestMatchPreset_GlobMarkers(t *testing.T) {
 	}
 }
 
-func TestByExtensions_GoFiles(t *testing.T) {
+func Test_byExtensions_GoFiles(t *testing.T) {
 	dir := t.TempDir()
 	os.WriteFile(filepath.Join(dir, "main.go"), []byte("package main\n"), 0o644)
 	os.WriteFile(filepath.Join(dir, "util.go"), []byte("package main\n"), 0o644)
 
-	projects := ByExtensions(dir)
+	projects := byExtensions(dir)
 	if len(projects) == 0 {
 		t.Fatal("expected at least 1 project")
 	}
@@ -102,12 +102,12 @@ func TestByExtensions_GoFiles(t *testing.T) {
 	}
 }
 
-func TestByExtensions_MultipleLanguages(t *testing.T) {
+func Test_byExtensions_MultipleLanguages(t *testing.T) {
 	dir := t.TempDir()
 	os.WriteFile(filepath.Join(dir, "main.go"), []byte("package main\n"), 0o644)
 	os.WriteFile(filepath.Join(dir, "script.sh"), []byte("#!/bin/bash\n"), 0o644)
 
-	projects := ByExtensions(dir)
+	projects := byExtensions(dir)
 	names := map[string]bool{}
 	for _, p := range projects {
 		names[p.Preset.Name] = true
@@ -213,19 +213,19 @@ func TestAuto_MonorepoWithExtensionFiles(t *testing.T) {
 	}
 }
 
-func TestByExtensions_SkipsDotDirs(t *testing.T) {
+func Test_byExtensions_SkipsDotDirs(t *testing.T) {
 	dir := t.TempDir()
 	hidden := filepath.Join(dir, ".hidden")
 	os.MkdirAll(hidden, 0o755)
 	os.WriteFile(filepath.Join(hidden, "secret.go"), []byte("package x\n"), 0o644)
 
-	projects := ByExtensions(dir)
+	projects := byExtensions(dir)
 	if len(projects) != 0 {
 		t.Errorf("expected 0 projects from hidden dirs, got %d", len(projects))
 	}
 }
 
-func TestByExtensions_MixedCaseExtensions(t *testing.T) {
+func Test_byExtensions_MixedCaseExtensions(t *testing.T) {
 	tests := []struct {
 		name     string
 		files    map[string]string
@@ -254,7 +254,7 @@ func TestByExtensions_MixedCaseExtensions(t *testing.T) {
 				os.WriteFile(filepath.Join(dir, name), []byte(content), 0o644)
 			}
 
-			projects := ByExtensions(dir)
+			projects := byExtensions(dir)
 			found := false
 			for _, p := range projects {
 				if p.Preset.Name == tt.wantLang {

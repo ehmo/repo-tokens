@@ -10,9 +10,9 @@ import (
 	"strings"
 )
 
-// ByMarkers walks the directory tree looking for project markers.
+// byMarkers walks the directory tree looking for project markers.
 // Stops recursing into directories that are already detected as projects.
-func ByMarkers(root string) []Project {
+func byMarkers(root string) []Project {
 	if preset := matchPreset(root); preset != nil {
 		return []Project{{
 			Name:   filepath.Base(root),
@@ -60,9 +60,9 @@ func ByMarkers(root string) []Project {
 	return projects
 }
 
-// ByExtensions scans all files and groups by language based on extension.
+// byExtensions scans all files and groups by language based on extension.
 // Used as fallback when no project markers are found.
-func ByExtensions(root string) []Project {
+func byExtensions(root string) []Project {
 	counts := make(map[string]int)
 
 	filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
@@ -109,14 +109,14 @@ func ByExtensions(root string) []Project {
 // detection for languages not already covered. Falls back to a generic preset
 // if nothing is detected.
 func Auto(root string) []Project {
-	projects := ByMarkers(root)
+	projects := byMarkers(root)
 
 	// Supplement with extension-detected languages not already covered.
 	covered := make(map[string]bool, len(projects))
 	for _, p := range projects {
 		covered[p.Preset.Name] = true
 	}
-	for _, ext := range ByExtensions(root) {
+	for _, ext := range byExtensions(root) {
 		if !covered[ext.Preset.Name] {
 			projects = append(projects, ext)
 		}
