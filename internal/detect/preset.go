@@ -40,7 +40,7 @@ var Presets = []Preset{
 	{Name: "dart", Markers: []string{"pubspec.yaml"}, Extensions: []string{".dart"}, SkipDirs: []string{".dart_tool", "build"}},
 
 	// JVM
-	{Name: "java", Markers: []string{"build.gradle", "build.gradle.kts", "pom.xml"}, Extensions: []string{".java"}, SkipDirs: []string{"build", "target", ".gradle", ".idea"}},
+	{Name: "java", Markers: []string{"build.gradle", "build.gradle.kts", "pom.xml"}, Extensions: []string{".java", ".kt", ".kts"}, SkipDirs: []string{"build", "target", ".gradle", ".idea"}},
 	{Name: "scala", Markers: []string{"build.sbt"}, Extensions: []string{".scala", ".sc"}, SkipDirs: []string{"target", "project/target", ".bsp"}},
 	{Name: "clojure", Markers: []string{"project.clj", "deps.edn"}, Extensions: []string{".clj", ".cljs", ".cljc", ".edn"}, SkipDirs: []string{"target", ".cpcache"}},
 
