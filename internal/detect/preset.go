@@ -162,6 +162,9 @@ var allPresets []Preset
 // presetByName maps preset name → *Preset for O(1) lookup.
 var presetByName map[string]*Preset
 
+// extToLang maps lowercased file extension → language name (first preset wins).
+var extToLang map[string]string
+
 func init() {
 	allPresets = make([]Preset, 0, len(Presets)+len(ExtensionOnlyPresets))
 	allPresets = append(allPresets, Presets...)
@@ -173,6 +176,16 @@ func init() {
 	}
 	for i := range ExtensionOnlyPresets {
 		presetByName[ExtensionOnlyPresets[i].Name] = &ExtensionOnlyPresets[i]
+	}
+
+	extToLang = make(map[string]string)
+	for _, p := range allPresets {
+		for _, ext := range p.Extensions {
+			lower := strings.ToLower(ext)
+			if _, ok := extToLang[lower]; !ok {
+				extToLang[lower] = p.Name
+			}
+		}
 	}
 }
 
@@ -203,17 +216,3 @@ func GenericPreset() Preset {
 	return Preset{Name: "generic", Extensions: exts, SkipDirs: dirs}
 }
 
-// buildExtToLang builds a reverse lookup from file extension to language name.
-// Keys are lowercased to match the lookup in ByExtensions.
-func buildExtToLang() map[string]string {
-	m := make(map[string]string)
-	for _, p := range allPresets {
-		for _, ext := range p.Extensions {
-			lower := strings.ToLower(ext)
-			if _, ok := m[lower]; !ok {
-				m[lower] = p.Name
-			}
-		}
-	}
-	return m
-}
