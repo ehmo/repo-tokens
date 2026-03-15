@@ -123,7 +123,7 @@ func Auto(root string) []Project {
 	}
 
 	if len(projects) == 0 {
-		gp := GenericPreset()
+		gp := genericPreset()
 		projects = []Project{{
 			Name:   filepath.Base(root),
 			Path:   ".",

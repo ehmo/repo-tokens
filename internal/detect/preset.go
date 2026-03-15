@@ -191,8 +191,8 @@ func FindPreset(name string) *Preset {
 	return presetByName[name]
 }
 
-// GenericPreset returns a preset that includes all known source extensions.
-func GenericPreset() Preset {
+// genericPreset returns a preset that includes all known source extensions.
+func genericPreset() Preset {
 	var exts, dirs []string
 	seenExt := make(map[string]bool)
 	seenDir := make(map[string]bool)
