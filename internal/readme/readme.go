@@ -3,24 +3,33 @@ package readme
 import (
 	"fmt"
 	"html"
+	"io/fs"
 	"os"
 	"regexp"
 	"strings"
 )
 
+// readFileWithMode returns the file contents and its permission mode.
+func readFileWithMode(path string) (string, fs.FileMode, error) {
+	fi, err := os.Stat(path)
+	if err != nil {
+		return "", 0, err
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return "", 0, err
+	}
+	return string(data), fi.Mode(), nil
+}
+
 // UpdateMarkers replaces content between <!-- marker --> and <!-- /marker -->.
 // Returns true if the file was modified.
 func UpdateMarkers(path, marker, text, linkURL string) (bool, error) {
-	fi, err := os.Stat(path)
-	if err != nil {
-		return false, err
-	}
-	data, err := os.ReadFile(path)
+	content, mode, err := readFileWithMode(path)
 	if err != nil {
 		return false, err
 	}
 
-	content := string(data)
 	esc := regexp.QuoteMeta(marker)
 	re, err := regexp.Compile(fmt.Sprintf(`(?s)(<!--\s*%s\s*-->).*?(<!--\s*/%s\s*-->)`, esc, esc))
 	if err != nil {
@@ -35,22 +44,17 @@ func UpdateMarkers(path, marker, text, linkURL string) (bool, error) {
 	if updated == content {
 		return false, nil
 	}
-	return true, os.WriteFile(path, []byte(updated), fi.Mode())
+	return true, os.WriteFile(path, []byte(updated), mode)
 }
 
 // InsertMarkers adds token-count markers to a README if they don't exist.
 // Inserts after the first heading line.
 func InsertMarkers(path, marker string) (bool, error) {
-	fi, err := os.Stat(path)
-	if err != nil {
-		return false, err
-	}
-	data, err := os.ReadFile(path)
+	content, mode, err := readFileWithMode(path)
 	if err != nil {
 		return false, err
 	}
 
-	content := string(data)
 	if strings.Contains(content, fmt.Sprintf("<!-- %s -->", marker)) {
 		return false, nil
 	}
@@ -71,5 +75,5 @@ func InsertMarkers(path, marker string) (bool, error) {
 	} else {
 		content = strings.Join(lines[:insertAt], "\n") + "\n" + tag + strings.Join(lines[insertAt:], "\n")
 	}
-	return true, os.WriteFile(path, []byte(content), fi.Mode())
+	return true, os.WriteFile(path, []byte(content), mode)
 }
