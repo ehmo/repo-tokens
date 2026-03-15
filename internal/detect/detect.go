@@ -1,6 +1,7 @@
 package detect
 
 import (
+	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -23,7 +24,11 @@ func ByMarkers(root string) []Project {
 	detected := make(map[string]bool)
 
 	filepath.WalkDir(root, func(path string, d os.DirEntry, err error) error {
-		if err != nil || !d.IsDir() {
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "warning: walk: %v\n", err)
+			return nil
+		}
+		if !d.IsDir() {
 			return nil
 		}
 		rel, _ := filepath.Rel(root, path)
@@ -62,6 +67,7 @@ func ByExtensions(root string) []Project {
 
 	filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
+			fmt.Fprintf(os.Stderr, "warning: walk: %v\n", err)
 			return nil
 		}
 		if d.IsDir() {
