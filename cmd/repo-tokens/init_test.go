@@ -1,6 +1,8 @@
 package main
 
 import (
+	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/ehmo/repo-tokens/internal/config"
@@ -62,5 +64,63 @@ func TestConfigYAML_Roundtrip(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestDefaultBranch_WorktreeGitFile(t *testing.T) {
+	tests := []struct {
+		name   string
+		branch string // branch to create in refs/heads
+	}{
+		{"detects main via worktree", "main"},
+		{"detects master via worktree", "master"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			// Set up a fake main repo .git directory.
+			tmp := t.TempDir()
+			mainGitDir := filepath.Join(tmp, "main-repo", ".git")
+			refsDir := filepath.Join(mainGitDir, "refs", "heads")
+			os.MkdirAll(refsDir, 0o755)
+			os.WriteFile(filepath.Join(refsDir, tt.branch), []byte("abc123\n"), 0o644)
+
+			// Set up worktree dir: .git/worktrees/wt
+			wtGitDir := filepath.Join(mainGitDir, "worktrees", "wt")
+			os.MkdirAll(wtGitDir, 0o755)
+			os.WriteFile(filepath.Join(wtGitDir, "HEAD"), []byte("ref: refs/heads/feature\n"), 0o644)
+
+			// The worktree checkout directory with a .git file.
+			worktree := filepath.Join(tmp, "worktree-checkout")
+			os.MkdirAll(worktree, 0o755)
+			os.WriteFile(filepath.Join(worktree, ".git"),
+				[]byte("gitdir: "+wtGitDir+"\n"), 0o644)
+
+			got := defaultBranch(worktree)
+			if got != tt.branch {
+				t.Errorf("defaultBranch() = %q, want %q", got, tt.branch)
+			}
+		})
+	}
+}
+
+func TestDefaultBranch_WorktreeGitFile_HEAD(t *testing.T) {
+	// When neither main nor master exist, defaultBranch should fall back to
+	// the worktree's own HEAD ref.
+	tmp := t.TempDir()
+	mainGitDir := filepath.Join(tmp, "main-repo", ".git")
+	os.MkdirAll(filepath.Join(mainGitDir, "refs", "heads"), 0o755)
+
+	wtGitDir := filepath.Join(mainGitDir, "worktrees", "wt")
+	os.MkdirAll(wtGitDir, 0o755)
+	os.WriteFile(filepath.Join(wtGitDir, "HEAD"), []byte("ref: refs/heads/develop\n"), 0o644)
+
+	worktree := filepath.Join(tmp, "worktree-checkout")
+	os.MkdirAll(worktree, 0o755)
+	os.WriteFile(filepath.Join(worktree, ".git"),
+		[]byte("gitdir: "+wtGitDir+"\n"), 0o644)
+
+	got := defaultBranch(worktree)
+	if got != "develop" {
+		t.Errorf("defaultBranch() = %q, want %q", got, "develop")
 	}
 }
