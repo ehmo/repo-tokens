@@ -170,12 +170,9 @@ func init() {
 	allPresets = append(allPresets, Presets...)
 	allPresets = append(allPresets, ExtensionOnlyPresets...)
 
-	presetByName = make(map[string]*Preset, len(Presets)+len(ExtensionOnlyPresets))
-	for i := range Presets {
-		presetByName[Presets[i].Name] = &Presets[i]
-	}
-	for i := range ExtensionOnlyPresets {
-		presetByName[ExtensionOnlyPresets[i].Name] = &ExtensionOnlyPresets[i]
+	presetByName = make(map[string]*Preset, len(allPresets))
+	for i := range allPresets {
+		presetByName[allPresets[i].Name] = &allPresets[i]
 	}
 
 	extToLang = make(map[string]string)
