@@ -165,3 +165,35 @@ func TestCount_ConcurrentCorrectness(t *testing.T) {
 		}
 	}
 }
+
+func TestCount_WithoutTests(t *testing.T) {
+	dir := t.TempDir()
+	os.WriteFile(filepath.Join(dir, "main.go"), []byte("package main\n"), 0o644)
+	os.WriteFile(filepath.Join(dir, "main_test.go"), []byte("package main\n"), 0o644)
+
+	// Also create a test directory that should be skipped.
+	testDir := filepath.Join(dir, "testdata")
+	os.MkdirAll(testDir, 0o755)
+	os.WriteFile(filepath.Join(testDir, "fixture.go"), []byte("package testdata\n"), 0o644)
+
+	preset := detect.Preset{
+		Name:       "go",
+		Extensions: []string{".go"},
+	}
+	project := detect.WithoutTests(detect.Project{Name: "test", Path: ".", Preset: &preset})
+
+	result, err := Count(dir, project, "cl100k_base")
+	if err != nil {
+		t.Fatalf("Count returned error: %v", err)
+	}
+	if result.Files != 1 {
+		t.Errorf("expected 1 file (test file and testdata excluded), got %d", result.Files)
+	}
+	// Verify the only file counted is main.go.
+	if len(result.TopFiles) != 1 {
+		t.Fatalf("expected 1 TopFile entry, got %d", len(result.TopFiles))
+	}
+	if result.TopFiles[0].Path != "main.go" {
+		t.Errorf("expected main.go, got %s", result.TopFiles[0].Path)
+	}
+}
