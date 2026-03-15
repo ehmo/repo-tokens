@@ -104,8 +104,8 @@ func collectFiles(dir string, skip, exts map[string]bool, skipTestSuffix bool, t
 			fmt.Fprintf(os.Stderr, "warning: walk: %v\n", err)
 			return nil
 		}
+		name := d.Name()
 		if d.IsDir() {
-			name := d.Name()
 			if skip[name] || (strings.HasPrefix(name, ".") && name != ".") {
 				return filepath.SkipDir
 			}
@@ -114,10 +114,9 @@ func collectFiles(dir string, skip, exts map[string]bool, skipTestSuffix bool, t
 			}
 			return nil
 		}
-		if detect.GlobalSkipFiles[d.Name()] {
+		if detect.GlobalSkipFiles[name] {
 			return nil
 		}
-		name := d.Name()
 		if isGenerated(name) || isLockFile(name) || hasTestSuffix(name, testFileSuffixes) {
 			return nil
 		}
