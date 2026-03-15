@@ -38,11 +38,11 @@ func runAction() {
 	pct := badge.Percentage(s.TotalTokens, s.ContextWindow)
 	repoURL := gitHubRepoURL()
 
-	fmt.Printf("Files: %d, Tokens: %d, Badge: %s\n", s.TotalFiles, s.TotalTokens, text)
+	fmt.Printf("Files: %s, Tokens: %s, Badge: %s\n", badge.FormatNumber(s.TotalFiles), badge.FormatNumber(s.TotalTokens), text)
 	for _, r := range s.Results {
-		fmt.Printf("  %s (%s): %d files, %s tokens, %d%%\n",
-			r.Project.Path, r.Project.Preset.Name, r.Files,
-			badge.FormatTokens(r.Tokens), badge.Percentage(r.Tokens, s.ContextWindow))
+		fmt.Printf("  %s (%s): %s files, %s tokens, %s%%\n",
+			r.Project.Path, r.Project.Preset.Name, badge.FormatNumber(r.Files),
+			badge.FormatTokens(r.Tokens), badge.FormatNumber(badge.Percentage(r.Tokens, s.ContextWindow)))
 	}
 
 	if badgePath != "" {
@@ -55,7 +55,14 @@ func runAction() {
 
 	if readmePath != "" {
 		if _, err := os.Stat(readmePath); err == nil {
-			if ok, err := readme.UpdateMarkers(readmePath, marker, text, badge.LinkURL(repoURL)); err != nil {
+			url := badge.LinkURL(repoURL)
+			var content string
+			if badgePath != "" {
+				content = fmt.Sprintf("[![%s](%s)](%s)", text, badgePath, url)
+			} else {
+				content = fmt.Sprintf(`<a href="%s">%s</a>`, url, text)
+			}
+			if ok, err := readme.UpdateMarkers(readmePath, marker, content); err != nil {
 				fmt.Fprintf(os.Stderr, "warning: readme: %v\n", err)
 			} else if ok {
 				fmt.Println("README updated")

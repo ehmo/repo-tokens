@@ -14,7 +14,7 @@ func TestUpdateMarkers(t *testing.T) {
 	content := "# My Project\n<!-- token-count -->old<!-- /token-count -->\nMore text\n"
 	os.WriteFile(path, []byte(content), 0o644)
 
-	ok, err := UpdateMarkers(path, "token-count", "1.0k tokens", "https://example.com")
+	ok, err := UpdateMarkers(path, "token-count", `<a href="https://example.com">1.0k tokens</a>`)
 	if err != nil {
 		t.Fatalf("UpdateMarkers returned error: %v", err)
 	}
@@ -42,7 +42,7 @@ func TestUpdateMarkers_NoChange(t *testing.T) {
 	content := "# No markers here\n"
 	os.WriteFile(path, []byte(content), 0o644)
 
-	ok, err := UpdateMarkers(path, "token-count", "1.0k tokens", "https://example.com")
+	ok, err := UpdateMarkers(path, "token-count", `<a href="https://example.com">1.0k tokens</a>`)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -51,14 +51,15 @@ func TestUpdateMarkers_NoChange(t *testing.T) {
 	}
 }
 
-func TestUpdateMarkers_EscapesHTML(t *testing.T) {
+func TestUpdateMarkers_DollarInReplacement(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "README.md")
 
 	content := "<!-- m -->old<!-- /m -->\n"
 	os.WriteFile(path, []byte(content), 0o644)
 
-	ok, err := UpdateMarkers(path, "m", "a<b", `http://x.com/a"b`)
+	replacement := `<a href="https://example.com/$filter">price: $100</a>`
+	ok, err := UpdateMarkers(path, "m", replacement)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -68,14 +69,8 @@ func TestUpdateMarkers_EscapesHTML(t *testing.T) {
 
 	data, _ := os.ReadFile(path)
 	got := string(data)
-	if strings.Contains(got, `href="http://x.com/a"b"`) {
-		t.Error("linkURL not escaped, raw quote in href")
-	}
-	if !strings.Contains(got, `href="http://x.com/a&#34;b"`) {
-		t.Errorf("expected escaped linkURL, got: %s", got)
-	}
-	if !strings.Contains(got, `>a&lt;b</a>`) {
-		t.Errorf("expected escaped text, got: %s", got)
+	if !strings.Contains(got, replacement) {
+		t.Errorf("$ in replacement corrupted, got: %s", got)
 	}
 }
 

@@ -124,13 +124,20 @@ func main() {
 		if err := badge.Write(badgePath, s.TotalTokens, s.ContextWindow, repoURL); err != nil {
 			fatal("badge: %v", err)
 		}
-		fmt.Printf("\nBadge written to %s (%s, %d%%)\n",
-			badgePath, badge.FormatTokens(s.TotalTokens), badge.Percentage(s.TotalTokens, s.ContextWindow))
+		fmt.Printf("\nBadge written to %s (%s, %s%%)\n",
+			badgePath, badge.FormatTokens(s.TotalTokens), badge.FormatNumber(badge.Percentage(s.TotalTokens, s.ContextWindow)))
 	}
 
 	if updReadme != "" {
 		text := badge.Text(s.TotalTokens, s.ContextWindow)
-		if ok, err := readme.UpdateMarkers(updReadme, marker, text, badge.LinkURL(repoURL)); err != nil {
+		url := badge.LinkURL(repoURL)
+		var content string
+		if badgePath != "" {
+			content = fmt.Sprintf("[![%s](%s)](%s)", text, badgePath, url)
+		} else {
+			content = fmt.Sprintf(`<a href="%s">%s</a>`, url, text)
+		}
+		if ok, err := readme.UpdateMarkers(updReadme, marker, content); err != nil {
 			fmt.Fprintf(os.Stderr, "warning: readme: %v\n", err)
 		} else if ok {
 			fmt.Printf("\nREADME updated: %s\n", updReadme)

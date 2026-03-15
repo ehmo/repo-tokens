@@ -2,7 +2,6 @@ package readme
 
 import (
 	"fmt"
-	"html"
 	"io/fs"
 	"os"
 	"regexp"
@@ -23,8 +22,9 @@ func readFileWithMode(path string) (string, fs.FileMode, error) {
 }
 
 // UpdateMarkers replaces content between <!-- marker --> and <!-- /marker -->.
+// The replacement string is inserted as-is between the markers.
 // Returns true if the file was modified.
-func UpdateMarkers(path, marker, text, linkURL string) (bool, error) {
+func UpdateMarkers(path, marker, replacement string) (bool, error) {
 	content, mode, err := readFileWithMode(path)
 	if err != nil {
 		return false, err
@@ -36,10 +36,9 @@ func UpdateMarkers(path, marker, text, linkURL string) (bool, error) {
 		return false, err
 	}
 
-	linked := fmt.Sprintf(`<a href="%s">%s</a>`, html.EscapeString(linkURL), html.EscapeString(text))
 	updated := re.ReplaceAllStringFunc(content, func(match string) string {
 		groups := re.FindStringSubmatch(match)
-		return groups[1] + linked + groups[2]
+		return groups[1] + replacement + groups[2]
 	})
 	if updated == content {
 		return false, nil
