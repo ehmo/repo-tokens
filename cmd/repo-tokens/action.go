@@ -26,10 +26,12 @@ func runAction() {
 	}
 
 	s := scan(ScanParams{
-		Target:        target,
-		ContextWindow: ctxWin,
-		Encoding:      encoding,
-		IncludeTests:  includeTests,
+		Target:           target,
+		ContextWindow:    ctxWin,
+		Encoding:         encoding,
+		IncludeTests:     includeTests,
+		ContextWindowSet: os.Getenv("INPUT_CONTEXT_WINDOW") != "",
+		EncodingSet:      os.Getenv("INPUT_ENCODING") != "",
 	})
 
 	text := badge.Text(s.TotalTokens, s.ContextWindow)
