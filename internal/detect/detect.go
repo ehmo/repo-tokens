@@ -71,14 +71,14 @@ func ByExtensions(root string) []Project {
 			fmt.Fprintf(os.Stderr, "warning: walk: %v\n", err)
 			return nil
 		}
+		name := d.Name()
 		if d.IsDir() {
-			name := d.Name()
 			if skipDir(name) {
 				return filepath.SkipDir
 			}
 			return nil
 		}
-		if GlobalSkipFiles[d.Name()] {
+		if GlobalSkipFiles[name] {
 			return nil
 		}
 		if lang, ok := extToLang[strings.ToLower(filepath.Ext(path))]; ok {
