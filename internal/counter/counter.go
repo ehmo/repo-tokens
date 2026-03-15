@@ -2,6 +2,7 @@ package counter
 
 import (
 	"bytes"
+	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -100,6 +101,7 @@ func collectFiles(dir string, skip, exts map[string]bool, skipTestSuffix bool, t
 	var files []string
 	filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
+			fmt.Fprintf(os.Stderr, "warning: walk: %v\n", err)
 			return nil
 		}
 		if d.IsDir() {
