@@ -18,10 +18,7 @@ func runInit() {
 	dir, _ = filepath.Abs(dir)
 	branch := defaultBranch(dir)
 
-	projects := detect.ByMarkers(dir)
-	if len(projects) == 0 {
-		projects = detect.ByExtensions(dir)
-	}
+	projects := detect.Auto(dir)
 
 	fmt.Println("repo-tokens init")
 	fmt.Println()
