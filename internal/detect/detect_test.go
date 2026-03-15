@@ -56,6 +56,38 @@ func TestByMarkers_Monorepo(t *testing.T) {
 	}
 }
 
+func TestMatchPreset_GlobMarkers(t *testing.T) {
+	tests := []struct {
+		name       string
+		marker     string // file to create in the temp dir
+		wantPreset string
+	}{
+		{"nimble", "mylib.nimble", "nim"},
+		{"xcodeproj", "MyApp.xcodeproj", "swift"},
+		{"csproj", "MyApp.csproj", "csharp"},
+		{"fsproj", "MyApp.fsproj", "fsharp"},
+		{"cabal", "mylib.cabal", "haskell"},
+		{"tf", "main.tf", "terraform"},
+		{"rockspec", "mylib-1.0.rockspec", "lua"},
+		{"sln", "MyApp.sln", "csharp"},
+		{"opam", "mylib.opam", "ocaml"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			dir := t.TempDir()
+			os.WriteFile(filepath.Join(dir, tt.marker), []byte(""), 0o644)
+
+			projects := ByMarkers(dir)
+			if len(projects) != 1 {
+				t.Fatalf("expected 1 project, got %d", len(projects))
+			}
+			if projects[0].Preset.Name != tt.wantPreset {
+				t.Errorf("expected %s preset, got %s", tt.wantPreset, projects[0].Preset.Name)
+			}
+		})
+	}
+}
+
 func TestByExtensions_GoFiles(t *testing.T) {
 	dir := t.TempDir()
 	os.WriteFile(filepath.Join(dir, "main.go"), []byte("package main\n"), 0o644)
