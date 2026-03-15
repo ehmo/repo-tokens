@@ -171,20 +171,18 @@ func FindPreset(name string) *Preset {
 // GenericPreset returns a preset that includes all known source extensions.
 func GenericPreset() Preset {
 	var exts, dirs []string
-	seen := make(map[string]bool)
+	seenExt := make(map[string]bool)
+	seenDir := make(map[string]bool)
 	for _, p := range allPresets() {
 		for _, ext := range p.Extensions {
-			if !seen[ext] {
-				seen[ext] = true
+			if !seenExt[ext] {
+				seenExt[ext] = true
 				exts = append(exts, ext)
 			}
 		}
-	}
-	seenD := make(map[string]bool)
-	for _, p := range Presets {
 		for _, d := range p.SkipDirs {
-			if !seenD[d] {
-				seenD[d] = true
+			if !seenDir[d] {
+				seenDir[d] = true
 				dirs = append(dirs, d)
 			}
 		}
