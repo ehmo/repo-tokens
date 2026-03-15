@@ -33,6 +33,9 @@ func runAction() {
 	})
 
 	text := badge.Text(s.TotalTokens, s.ContextWindow)
+	pct := badge.Percentage(s.TotalTokens, s.ContextWindow)
+	repoURL := gitHubRepoURL()
+
 	fmt.Printf("Files: %d, Tokens: %d, Badge: %s\n", s.TotalFiles, s.TotalTokens, text)
 	for _, r := range s.Results {
 		fmt.Printf("  %s (%s): %d files, %s tokens, %d%%\n",
@@ -41,7 +44,6 @@ func runAction() {
 	}
 
 	if badgePath != "" {
-		repoURL := gitHubRepoURL()
 		if err := badge.Write(badgePath, s.TotalTokens, s.ContextWindow, repoURL); err != nil {
 			fmt.Fprintf(os.Stderr, "warning: badge: %v\n", err)
 		} else {
@@ -51,7 +53,7 @@ func runAction() {
 
 	if readmePath != "" {
 		if _, err := os.Stat(readmePath); err == nil {
-			url := gitHubRepoURL()
+			url := repoURL
 			if url == "" {
 				url = badge.DefaultLinkURL
 			}
@@ -68,11 +70,11 @@ func runAction() {
 			TotalFiles:    s.TotalFiles,
 			TotalTokens:   s.TotalTokens,
 			ContextWindow: s.ContextWindow,
-			Percentage:    badge.Percentage(s.TotalTokens, s.ContextWindow),
+			Percentage:    pct,
 		})
 		if f, err := os.OpenFile(out, os.O_APPEND|os.O_WRONLY, 0o644); err == nil {
 			fmt.Fprintf(f, "tokens=%d\n", s.TotalTokens)
-			fmt.Fprintf(f, "percentage=%d\n", badge.Percentage(s.TotalTokens, s.ContextWindow))
+			fmt.Fprintf(f, "percentage=%d\n", pct)
 			fmt.Fprintf(f, "badge=%s\n", text)
 			fmt.Fprintf(f, "json=%s\n", jd)
 			f.Close()
