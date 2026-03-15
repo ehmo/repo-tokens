@@ -110,13 +110,49 @@ func configYAML(projects []detect.Project) string {
 	return b.String()
 }
 
+// resolveGitDir returns the git directory and common directory for a repo.
+// In a normal repo both are .git/. In a worktree, .git is a file containing
+// "gitdir: <path>" pointing to .git/worktrees/<name>; the common dir is the
+// parent .git directory (two levels up from the worktree-specific dir).
+func resolveGitDir(dir string) (gitDir, commonDir string) {
+	dotGit := filepath.Join(dir, ".git")
+	fi, err := os.Lstat(dotGit)
+	if err != nil {
+		return dotGit, dotGit
+	}
+	if fi.IsDir() {
+		return dotGit, dotGit
+	}
+	// .git is a file — read the gitdir pointer.
+	data, err := os.ReadFile(dotGit)
+	if err != nil {
+		return dotGit, dotGit
+	}
+	line := strings.TrimSpace(string(data))
+	target, ok := strings.CutPrefix(line, "gitdir: ")
+	if !ok {
+		return dotGit, dotGit
+	}
+	if !filepath.IsAbs(target) {
+		target = filepath.Join(dir, target)
+	}
+	target = filepath.Clean(target)
+	// Common dir: if target looks like <common>/.git/worktrees/<name>,
+	// the common dir is <common>/.git. Otherwise fall back to target itself.
+	common := target
+	if filepath.Base(filepath.Dir(target)) == "worktrees" {
+		common = filepath.Dir(filepath.Dir(target))
+	}
+	return target, common
+}
+
 func defaultBranch(dir string) string {
-	gitDir := filepath.Join(dir, ".git")
+	gitDir, commonDir := resolveGitDir(dir)
 	for _, branch := range []string{"main", "master"} {
-		if _, err := os.Stat(filepath.Join(gitDir, "refs", "heads", branch)); err == nil {
+		if _, err := os.Stat(filepath.Join(commonDir, "refs", "heads", branch)); err == nil {
 			return branch
 		}
-		if branchInPackedRefs(gitDir, branch) {
+		if branchInPackedRefs(commonDir, branch) {
 			return branch
 		}
 	}
