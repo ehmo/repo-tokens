@@ -24,7 +24,10 @@ func UpdateMarkers(path, marker, text, linkURL string) (bool, error) {
 	}
 
 	linked := fmt.Sprintf(`<a href="%s">%s</a>`, html.EscapeString(linkURL), html.EscapeString(text))
-	updated := re.ReplaceAllString(content, "${1}"+linked+"${2}")
+	updated := re.ReplaceAllStringFunc(content, func(match string) string {
+		groups := re.FindStringSubmatch(match)
+		return groups[1] + linked + groups[2]
+	})
 	if updated == content {
 		return false, nil
 	}
