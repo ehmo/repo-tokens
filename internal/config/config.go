@@ -3,6 +3,7 @@ package config
 import (
 	"os"
 	"path/filepath"
+	"slices"
 
 	"github.com/ehmo/repo-tokens/internal/detect"
 	"gopkg.in/yaml.v3"
@@ -61,7 +62,7 @@ func ToProjects(cfg *Config) []detect.Project {
 				merged.Extensions = appendUnique(merged.Extensions, cp.Include)
 			}
 			if len(cp.Exclude) > 0 {
-				merged.SkipDirs = appendNew(merged.SkipDirs, cp.Exclude)
+				merged.SkipDirs = slices.Concat(merged.SkipDirs, cp.Exclude)
 			}
 			preset = &merged
 		}
@@ -87,10 +88,3 @@ func appendUnique(base, extra []string) []string {
 	return out
 }
 
-// appendNew returns a new slice with all items from both slices (no dedup).
-func appendNew(base, extra []string) []string {
-	out := make([]string, 0, len(base)+len(extra))
-	out = append(out, base...)
-	out = append(out, extra...)
-	return out
-}
