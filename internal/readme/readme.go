@@ -11,6 +11,10 @@ import (
 // UpdateMarkers replaces content between <!-- marker --> and <!-- /marker -->.
 // Returns true if the file was modified.
 func UpdateMarkers(path, marker, text, linkURL string) (bool, error) {
+	fi, err := os.Stat(path)
+	if err != nil {
+		return false, err
+	}
 	data, err := os.ReadFile(path)
 	if err != nil {
 		return false, err
@@ -31,12 +35,16 @@ func UpdateMarkers(path, marker, text, linkURL string) (bool, error) {
 	if updated == content {
 		return false, nil
 	}
-	return true, os.WriteFile(path, []byte(updated), 0o644)
+	return true, os.WriteFile(path, []byte(updated), fi.Mode())
 }
 
 // InsertMarkers adds token-count markers to a README if they don't exist.
 // Inserts after the first heading line.
 func InsertMarkers(path, marker string) (bool, error) {
+	fi, err := os.Stat(path)
+	if err != nil {
+		return false, err
+	}
 	data, err := os.ReadFile(path)
 	if err != nil {
 		return false, err
@@ -63,5 +71,5 @@ func InsertMarkers(path, marker string) (bool, error) {
 	} else {
 		content = strings.Join(lines[:insertAt], "\n") + "\n" + tag + strings.Join(lines[insertAt:], "\n")
 	}
-	return true, os.WriteFile(path, []byte(content), 0o644)
+	return true, os.WriteFile(path, []byte(content), fi.Mode())
 }
