@@ -39,9 +39,6 @@ func Load(dir string) (*Config, error) {
 	if err := yaml.Unmarshal(data, &cfg); err != nil {
 		return nil, err
 	}
-	if cfg.ContextWindow == 0 {
-		cfg.ContextWindow = 200_000
-	}
 	if cfg.Encoding == "" {
 		cfg.Encoding = "cl100k_base"
 	}
