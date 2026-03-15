@@ -87,11 +87,23 @@ func main() {
 		fatal("invalid path: %v", err)
 	}
 
+	ctxWinSet, encSet := false, false
+	flag.Visit(func(f *flag.Flag) {
+		switch f.Name {
+		case "context-window":
+			ctxWinSet = true
+		case "encoding":
+			encSet = true
+		}
+	})
+
 	s := scan(ScanParams{
-		Target:        target,
-		ContextWindow: ctxWin,
-		Encoding:      encoding,
-		IncludeTests:  includeTests,
+		Target:           target,
+		ContextWindow:    ctxWin,
+		Encoding:         encoding,
+		IncludeTests:     includeTests,
+		ContextWindowSet: ctxWinSet,
+		EncodingSet:      encSet,
 	})
 
 	if detectOnly {

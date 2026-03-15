@@ -12,10 +12,12 @@ import (
 
 // ScanParams configures a token counting scan.
 type ScanParams struct {
-	Target        string
-	ContextWindow int
-	Encoding      string
-	IncludeTests  bool
+	Target           string
+	ContextWindow    int
+	Encoding         string
+	IncludeTests     bool
+	ContextWindowSet bool // true when explicitly provided by caller
+	EncodingSet      bool // true when explicitly provided by caller
 }
 
 // ScanResult holds the aggregated results of a scan.
@@ -38,10 +40,10 @@ func scan(p ScanParams) ScanResult {
 	ctxWin := p.ContextWindow
 	encoding := p.Encoding
 	if cfg != nil {
-		if cfg.ContextWindow != 0 {
+		if cfg.ContextWindow != 0 && !p.ContextWindowSet {
 			ctxWin = cfg.ContextWindow
 		}
-		if cfg.Encoding != "" {
+		if cfg.Encoding != "" && !p.EncodingSet {
 			encoding = cfg.Encoding
 		}
 	}
