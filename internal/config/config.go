@@ -12,7 +12,6 @@ import (
 type Config struct {
 	ContextWindow int       `yaml:"context-window"`
 	Encoding      string    `yaml:"encoding"`
-	Exclude       []string  `yaml:"exclude"`
 	Projects      []Project `yaml:"projects"`
 }
 
