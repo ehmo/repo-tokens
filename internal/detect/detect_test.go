@@ -224,3 +224,51 @@ func TestByExtensions_SkipsDotDirs(t *testing.T) {
 		t.Errorf("expected 0 projects from hidden dirs, got %d", len(projects))
 	}
 }
+
+func TestByExtensions_MixedCaseExtensions(t *testing.T) {
+	tests := []struct {
+		name     string
+		files    map[string]string
+		wantLang string
+	}{
+		{
+			name:     "Rmd uppercase detected as r",
+			files:    map[string]string{"analysis.Rmd": "---\ntitle: test\n---\n"},
+			wantLang: "r",
+		},
+		{
+			name:     "rmd lowercase detected as r",
+			files:    map[string]string{"analysis.rmd": "---\ntitle: test\n---\n"},
+			wantLang: "r",
+		},
+		{
+			name:     "R uppercase detected as r",
+			files:    map[string]string{"script.R": "x <- 1\n"},
+			wantLang: "r",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			dir := t.TempDir()
+			for name, content := range tt.files {
+				os.WriteFile(filepath.Join(dir, name), []byte(content), 0o644)
+			}
+
+			projects := ByExtensions(dir)
+			found := false
+			for _, p := range projects {
+				if p.Preset.Name == tt.wantLang {
+					found = true
+					break
+				}
+			}
+			if !found {
+				names := make([]string, len(projects))
+				for i, p := range projects {
+					names[i] = p.Preset.Name
+				}
+				t.Errorf("expected language %q, got %v", tt.wantLang, names)
+			}
+		})
+	}
+}
