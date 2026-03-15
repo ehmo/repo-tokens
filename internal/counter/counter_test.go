@@ -1,6 +1,7 @@
 package counter
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"testing"
@@ -114,5 +115,44 @@ func TestCount_SkipDirs(t *testing.T) {
 	}
 	if result.Files != 1 {
 		t.Errorf("expected 1 file (vendor skipped), got %d", result.Files)
+	}
+}
+
+func TestCount_ConcurrentCorrectness(t *testing.T) {
+	// Create enough files to exercise multiple goroutines (workers = min(8, len(files))).
+	const numFiles = 50
+	dir := t.TempDir()
+	content := []byte("package main\n\nfunc hello() { println(\"hello world\") }\n")
+
+	for i := range numFiles {
+		os.WriteFile(filepath.Join(dir, fmt.Sprintf("file_%03d.go", i)), content, 0o644)
+	}
+
+	preset := detect.Preset{
+		Name:       "go",
+		Extensions: []string{".go"},
+	}
+	project := detect.Project{Name: "test", Path: ".", Preset: &preset}
+
+	// Run the count, which uses goroutines + atomics internally.
+	// With -race flag this will catch data races.
+	result, err := Count(dir, project, "cl100k_base")
+	if err != nil {
+		t.Fatalf("Count returned error: %v", err)
+	}
+	if result.Files != numFiles {
+		t.Errorf("expected %d files, got %d", numFiles, result.Files)
+	}
+	if result.Tokens == 0 {
+		t.Error("expected non-zero total tokens")
+	}
+
+	// Verify the per-file results sum to the total.
+	var sum int
+	for _, ft := range result.TopFiles {
+		sum += ft.Tokens
+	}
+	if sum != result.Tokens {
+		t.Errorf("TopFiles token sum %d != total %d", sum, result.Tokens)
 	}
 }
