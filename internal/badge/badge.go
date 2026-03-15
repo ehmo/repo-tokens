@@ -12,6 +12,9 @@ const defaultLinkURL = "https://github.com/ehmo/repo-tokens"
 
 // Percentage returns the context window fill percentage.
 func Percentage(tokens, contextWindow int) int {
+	if contextWindow == 0 {
+		return 0
+	}
 	return int(math.Round(float64(tokens) / float64(contextWindow) * 100))
 }
 
