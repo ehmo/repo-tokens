@@ -2,6 +2,7 @@ package readme
 
 import (
 	"fmt"
+	"html"
 	"os"
 	"regexp"
 	"strings"
@@ -22,7 +23,7 @@ func UpdateMarkers(path, marker, text, linkURL string) (bool, error) {
 		return false, err
 	}
 
-	linked := fmt.Sprintf(`<a href="%s">%s</a>`, linkURL, text)
+	linked := fmt.Sprintf(`<a href="%s">%s</a>`, html.EscapeString(linkURL), html.EscapeString(text))
 	updated := re.ReplaceAllString(content, "${1}"+linked+"${2}")
 	if updated == content {
 		return false, nil
